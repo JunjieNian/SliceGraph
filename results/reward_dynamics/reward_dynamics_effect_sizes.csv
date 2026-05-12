@@ -1,0 +1,5 @@
+metric,sign,n_problems,correct_mean,incorrect_mean,pooled_d,oriented_d,sign_match_rate,boot_mean_d,boot_ci_low,boot_ci_high,n_boot,null_mean_d,null_std_d,null_z,n_valid_shuffles
+committor_dp,1.0,475,0.8063,0.2175,6.0556,6.0556,1.0,6.0582,5.7811,6.3604,1000,6.022,0.018,1.87,50
+mfpt_dp,-1.0,474,2.2036,2.3699,-0.2447,0.2447,0.654,0.245,0.1674,0.3249,1000,-0.0073,0.0172,14.65,50
+escape_hazard_3step,-1.0,351,0.3891,0.4541,-0.4569,0.4569,0.7863,0.4582,0.3848,0.5331,1000,0.1015,0.014,25.39,50
+return_prob_3step,1.0,351,0.1152,0.0918,0.3058,0.3058,0.7151,0.3077,0.2016,0.4196,1000,-0.0345,0.0228,14.93,50

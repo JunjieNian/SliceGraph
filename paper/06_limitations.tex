@@ -1,0 +1,17 @@
+% ======================================================================
+% §6  Limitations and broader impact
+% ======================================================================
+\section{Limitations and broader impact}
+\label{sec:discussion}
+\label{sec:limitations}
+\label{sec:robustness}
+
+SliceGraph inherits the limits of observational activation analysis: it requires
+hooks and cached sparse activations, depends on slice/block conventions, and may
+under-sample rare routes because annotations and long-tail transitions are finite. Its label-seeded reward field is descriptive,
+so label permutations are stress tests of that layer rather than one-sided nulls
+for multi-core counts (Appendix~\ref{app:dynamics-graph-null}). Claims are scoped to
+non-code math/science; code-generation tasks may differ. Broader impacts are
+diagnostic: SliceGraph can audit route diversity, collapse, and over-concentration,
+but selection or early-stopping use could amplify sampling biases or suppress
+rare correct routes.

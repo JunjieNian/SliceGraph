@@ -1,0 +1,391 @@
+% ======================================================================
+% §4  Experiments
+% ======================================================================
+\section{Experiments}
+\label{sec:experiments}
+
+% ------------------------------------------------------------------
+\subsection{Setup}
+\label{sec:setup}
+
+We evaluate SliceGraph on five math and science reasoning benchmarks:
+AIME24~\citep{aime24}, AIME25~\citep{aime25}, BRUMO25 and HMMT25 from
+MathArena~\citep{balunovic2025matharena}, and GPQA
+Diamond~\citep{rein2023gpqa}.  The primary corpus uses three 4B and
+8B models sampled with chain-of-thought prompting:
+DeepSeek-R1-0528-Qwen3-8B (\textbf{R1-8B}),
+Qwen3-4B-Thinking-2507 (\textbf{Think}), and Qwen3-4B-Instruct-2507
+(\textbf{Inst}), all run at the canonical configuration.  The primary
+corpus contains $60{,}622$ graph-valid analysed trajectories from
+$61{,}052$ sampled runs across $954$ problem-model cells, corresponding to
+$318$ unique benchmark problems each evaluated under the three
+primary models at $N{=}64$ runs per cell.  Run-number sensitivity
+suggests that $N{=}64$ retains $95.0\%$ of the process-family
+coverage observed on deeper $N{=}256$ caches
+(Appendix~\ref{app:scale-sensitivity}).  Subsampling curves further
+show that block coverage is near saturation around $N{\approx}32$,
+while family and high-value-core counts keep growing as rare-block
+neighbourhoods enter the sample.  We run a cross-architecture
+replication on DeepSeek-R1-Distill-Llama-8B (\textbf{Llama-8B}), a
+within-family cross-scale replication on Qwen3-32B (\textbf{Qwen3-32B}), and a cross-generation
+cross-scale replication on the math-specialized
+Qwen2.5-Math-72B-Instruct (\textbf{Q2.5-72B}), with per-model results
+in Appendices~\ref{app:llama-cross-architecture},
+\ref{app:32b-replication}, and~\ref{app:72b-replication}.  Effect sizes
+and uncertainty conventions are detailed in
+Appendix~\ref{app:stats}.  The reward, multi-core,
+typed-state, and family-TV analyses use progressively stricter subsets
+carved from the canonical $954$ problem-model cells, with the filtering
+chain in Appendix~\ref{app:subset-summary}.  Correctness
+and same-answer membership are evaluated after
+benchmark-specific answer normalization, and
+process-isomer comparisons are made only within the normalized
+correct-answer class.
+
+We organise the experiments as a validity ladder: semantic
+validation (\S\ref{sec:semantic-validity}), representation
+preservation (\S\ref{sec:representation-validity}), family-defined
+process-isomer geometry (\S\ref{sec:multi-route-geometry}),
+label-seeded value-landscape refinement
+(\S\ref{sec:value-landscape}), and value-aware isomer dynamics
+(\S\ref{sec:family-dynamics}).
+
+Each RQ is paired with a targeted control: human annotation for
+graph-unit semantics, representation ablations for scaffold choice,
+pairwise and split-half diagnostics for process isomers,
+reward-core alignment readouts for the value landscape, and
+family-label/common-support nulls for navigation dynamics
+(Table~\ref{tab:claim-ledger} in the appendix).
+
+% ------------------------------------------------------------------
+\subsection{\textbf{RQ1.} Are the graph units semantic?}
+\label{sec:semantic-validity}
+\label{sec:rq1}
+
+Before reading geometry off the graph, we ask whether its two
+discovered units, namely biconnected components and process
+families, line up with human notions of shared thinking and shared
+strategy.  We answer this with two blinded annotation studies, each
+run by two independent annotators on matched within-unit and
+across-unit pairs.  Both studies support the semantic interpretation.
+
+\paragraph{Biconnected components correspond to shared reasoning state.}
+We constructed $72$ blinded slice-text pairs, half within the same
+BCC and half length-matched across BCCs, and asked two independent
+annotators to judge whether the two slices represent the same
+reasoning operation under matched strict execution-level rubrics.
+Annotator~A matches the within/across-BCC labels on $88.9\%$ of pairs
+and Annotator~B on $90.3\%$; cross-annotator agreement is
+$\kappa{=}\mathbf{0.97}$ on the $n{=}71$ decisive pairs.  The annotation protocol and agreement
+statistics are reported in Appendices~\ref{app:annotation-protocol}
+and~\ref{app:annotation-bcc}.
+
+\paragraph{Process families are within-family strategy-coherent.}
+A separate $77$-pair pack drawn from $8$ problems, with $46$
+within-family and $31$ length-matched across-family pairs, asked
+whether two runs use the same high-level strategy.  Within-family
+pairs reproduce the same-strategy judgement in $\mathbf{94.4\%}$ of
+decisive cases; cross-annotator agreement on the across-family slice
+is $\kappa{=}\mathbf{0.74}$ with $81.8\%$ overall decisive exact agreement
+(Appendix~\ref{app:annotation-family-task}).
+Across-family separation is partial at $47.6\%$ different-strategy rate;
+families capture finer-grained process differences than ``high-level
+strategy,'' so we use \emph{process isomer} at the route-family
+granularity.
+Task~B should therefore be read as validating within-family coherence
+rather than perfect separation of human-named strategies.
+Across-family pairs can still share a textbook strategy, because
+SliceGraph families are defined at a finer route-footprint granularity;
+hence \emph{process isomerism} denotes different graph-measured process
+routes, not necessarily different human solution templates.
+
+% ------------------------------------------------------------------
+\subsection{\textbf{RQ2.} Does the activation-key scaffold preserve process geometry?}
+\label{sec:representation-validity}
+\label{sec:rq2}
+
+If the scaffold distorts process geometry, the isomer and dynamics
+claims that follow are built on artefactual structure.  We hold the
+mutual-$k$NN framework, BCC decomposition, and family construction
+fixed and vary only the slice representation, evaluating each by
+two criteria: whether it yields a valid non-trivial BCC scaffold,
+and whether the resulting family geometry preserves the canonical
+multi-route multiplicity.
+
+\paragraph{Evidence.}
+Under the fixed scaffold, activation-key Jaccard preserves the
+highest and most stable correct-family multiplicity across primary
+models (Table~\ref{tab:repr-ablation-main}; per-model breakdown in
+Appendix~\ref{app:repr-ablation}).  Cosine and overlap on the same
+sparse keys are close, supporting the activation-key object rather
+than a single metric artefact.  PCA-$50$ remains graph-valid but
+compresses family counts by ${\sim}1$ per cell, while slice-level
+MiniLM nearly collapses the atlas: only $21/954$ cells yield a valid
+decomposition, with at most $11$ valid cells for any primary model.
+
+\begin{table}[ht]
+\caption{Representation ablation under a fixed mutual-$k$NN scaffold.
+Multi-fam rate\,/\,mean correct families per valid cell.
+Canonical rows evaluate all $954$ cells; collapsed representations
+report their valid-cell counts (see Appendix~\ref{app:repr-ablation}).}
+\label{tab:repr-ablation-main}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Scaffold representation & R1-8B & Think & Inst \\
+\midrule
+\textbf{Activation keys, Jaccard (ours)} & $\mathbf{89.3/5.14}$ & $\mathbf{86.2/4.61}$ & $\mathbf{81.1/4.21}$ \\
+Activation keys, cosine   & $88.1/4.80$ & $85.5/4.36$ & $79.6/3.87$ \\
+PCA-$50$ + cosine          & $81.4/3.38$ & $81.4/3.33$ & $73.8/3.00$ \\
+MiniLM slice-text          & \multicolumn{3}{c}{\emph{collapsed} ($21/954$ valid cells; ${\le}11$ per model)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+PCA preserves an activation-based object but compresses set-overlap
+contrast; MiniLM collapses because same-problem topical similarity
+saturates execution-level contrast.  The unprojected activation-key
+scaffold therefore occupies the narrow band between collapse and
+over-fragmentation that preserves the route structure validated in
+RQ1, and we use Jaccard as the canonical metric.
+
+% ------------------------------------------------------------------
+\subsection{\textbf{RQ3.} Are same-answer correct CoTs route-isomeric?}
+\label{sec:multi-route-geometry}
+\label{sec:rq3-multi-route}
+\label{sec:rq3}
+\label{sec:heterogeneity}
+
+Process isomerism is a family-defined relation
+(Definition~\ref{def:isomer}): two correct runs are isomers when they
+reach the same normalized answer but belong to different correct-only
+process families.  We first establish how prevalent this relation is
+using only the family partition; the reward field and typed-state
+dynamics are layered on in
+\S\ref{sec:value-landscape}--\S\ref{sec:dynamics}.
+Figure~\ref{fig:case-overlays} visualises three layers of one atlas;
+Figure~\ref{fig:rq3-isomer-geometry} gives population diagnostics and
+Table~\ref{tab:model-dataset-breakdown} per-model breakdowns.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_case_a_role.pdf}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_case_b_family.pdf}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_case_c_reward.pdf}
+  \end{subfigure}
+  \caption{Three readouts of a single SliceGraph for BRUMO25-10
+  (Inst, $64$ runs, $60$ correct).
+  Every node is one CoT \textbf{slice}; $273$ slices in non-trivial
+  biconnected components are shown, with trivial $K_2$ bridge components omitted.
+  \textbf{Left:} BCC block-type role (trunk, basin, decision, weak, other).
+  \textbf{Middle:} correct-only process families ($k{=}3$ families;
+  $\times$\,=\,incorrect runs).
+  \textbf{Right:} propagated reward field seeded by per-block correctness
+  deviation; $\bigstar$ marks the centroid of each high-value-core
+  component ($11$ cores).
+  Note that family colours and core locations split differently,
+  illustrating that route families and value cores are related but
+  non-identical layers.}
+  \label{fig:case-overlays}
+\end{figure}
+
+\paragraph{Route multiplicity.}
+Before introducing the reward field, $\mathbf{85.5\%}$ of the $954$
+canonical cells contain more than one correct-only process family.
+At the pair level, $\mathbf{76.6\%}$ of normalized-correct run pairs
+are family-isomeric on average, with a problem-clustered bootstrap
+$95\%$ CI of $[75.6,77.5]\%$
+(Figure~\ref{fig:rq3-isomer-geometry}a).
+
+\paragraph{Sampling robustness.}
+Split-half resampling preserves the signal on a stricter
+split-valid subset: both halves are multi-family in $97.2\%$ of cells
+($n{=}779$).  A held-out atlas
+built from $32$ train runs and projected onto $32$ test runs retains
+$91\%$ multi-family cells; fixing the correct-run count to $m{=}4$
+still yields $58\%$ isomer rate
+(Appendices~\ref{app:heldout-atlas},
+\ref{app:controlled-isomer-rate}).
+A resolution$\times$threshold sweep confirms stability
+(Appendix~\ref{app:family-construction-sensitivity}).
+Low-isomer cells remain, and SliceGraph recovers multi-route
+structure when present rather than forcing it.
+The signal is not driven by bridge-like length fragmentation: including
+$K_2$ bridges barely changes the multi-family rate
+($85.5\%{\to}86.8\%$) but overfragments the partition, inflating mean
+families from $4.66$ to $11.27$ and raising the between-family
+length-variance ratio from $0.46$ to $0.70$
+(Appendix~\ref{app:scale-sensitivity}).
+Thus, the same correct answer is usually not a single route endpoint but a set
+of graph-separated route footprints.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_rq3_ecdf.pdf}
+    \caption{Isomer rate ECDF.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_rq3_scatter.pdf}
+    \caption{Families vs.\ cores.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_rq3_specialization.pdf}
+    \caption{Core specialization.}
+  \end{subfigure}
+  \caption{\textbf{RQ3/RQ4 population geometry.}
+  (a)~ECDF of pairwise family-isomer rates over $834$ cells;
+  vertical lines mark the bootstrap $95\%$~CI.
+  (b)~Correct-family count vs.\ core components on $479$
+  reward-evaluable cells (Spearman $\rho{=}0.08$): the two layers are
+  non-redundant in count.
+  (c)~Family--core specialization on $324$ multi-core cells
+  (bars\,=\,medians): despite weak count correlation, families
+  spatially specialize over distinct core footprints
+  (pooled mean\,$= 0.59$).}
+  \label{fig:rq3-isomer-geometry}
+\end{figure}
+
+\begin{table*}[t]
+\caption{Dataset-level route multiplicity for the primary corpus.
+Entries: \% cells with ${\ge}2$ correct-only families\,/\,mean correct families.
+Full six-model breakdown including replication models in
+Table~\ref{tab:model-dataset-full}.}
+\label{tab:model-dataset-breakdown}
+\label{fig:specialization}
+\label{fig:isomer-evidence}
+\centering\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & AIME24 & AIME25 & BRUMO25 & GPQA & HMMT25 & All \\
+\midrule
+R1-8B  & 86.7\,/\,4.87 & 86.7\,/\,4.80 & 86.7\,/\,4.57 & 92.4\,/\,5.50 & 76.7\,/\,3.97 & 89.3\,/\,5.14 \\
+Think        & 93.3\,/\,5.07 & 86.7\,/\,5.10 & 96.7\,/\,4.77 & 85.9\,/\,4.60 & 70.0\,/\,3.57 & 86.2\,/\,4.61 \\
+Inst         & 83.3\,/\,4.20 & 70.0\,/\,3.43 & 76.7\,/\,3.70 & 87.9\,/\,4.72 & 50.0\,/\,2.17 & 81.1\,/\,4.21 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ------------------------------------------------------------------
+\subsection{\textbf{RQ4.} How do route isomers align with the label-seeded value landscape?}
+\label{sec:value-landscape}
+\label{sec:rq4-multi-route}
+\label{sec:rq4}
+\label{sec:reward-field}
+
+We now add the reward field (\S\ref{sec:reward-field-method}) as a value
+contour over the route atlas.  With the correct-only family partition
+fixed, the field marks where correctness-associated mass concentrates
+after label-seeded diffusion.  The question shifts from route
+multiplicity to route--value alignment: do same-answer families share one
+high-value component, or specialize over multiple?
+Core counts are treated as descriptive geometry; label-permutation
+stress tests are in Appendix~\ref{app:dynamics-graph-null}.
+
+\paragraph{Evidence.}
+
+\begin{table}[ht]
+\caption{Value-landscape readouts for RQ4.  The first three rows test
+non-redundancy between route families and high-value cores; the last
+three test spatial alignment and coverage.}
+\label{tab:rq4-landscape}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Readout & Value & Subset \\
+\midrule
+Multi-core rate & $\mathbf{67.6\%}$ & $479$ reward-evaluable \\
+2nd\,/\,1st core size & $0.54$ & $324$ multi-core \\
+Family--core count $\rho$ & $0.08$ & $479$ reward-evaluable \\
+\midrule
+Specialization & $\mathbf{0.59}$ & $324$ multi-core \\
+Coverage loss $>10\%$ & $\mathbf{94.5\%}$ & $816$ multi-family \\
+Core-divergence uplift & $+1.3$\,pp & $834$ isomer-eligible \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of $479$ reward-evaluable cells, $324$ are multi-core
+(Table~\ref{tab:rq4-landscape}), with mean second-to-first core
+size ratio 0.54. This value granularity is not a relabelling of route
+multiplicity, since family and core component counts correlate weakly
+(Figure~\ref{fig:rq3-isomer-geometry}b).  Yet they align spatially
+(Figure~\ref{fig:rq3-isomer-geometry}c)---families specialize over
+distinct core footprints and are individually coverage-critical---while
+a disjoint-core criterion adds only $1.3$\,pp beyond the family-isomer
+relation.  High-value cores therefore refine the
+route map without redefining process isomerism.
+
+% ------------------------------------------------------------------
+\subsection{\textbf{RQ5.} Do process isomers navigate the atlas differently?}
+\label{sec:family-dynamics}
+\label{sec:rq4-dynamics}
+\label{sec:rq4-process-dynamics}
+\label{sec:rq5-dynamics}
+\label{sec:rq5}
+\label{sec:dynamics}
+
+The value layer shows where route families concentrate; it does not yet say
+whether they traverse the atlas differently.  We turn the same atlas into a
+typed-state traffic model (\S\ref{sec:semi-mdp-method}), estimating one
+transition kernel per family and comparing between-family TV to a
+size-preserving label-shuffle null.  Common-support TV restricts rows to
+states visited by both families, ruling out disjoint support;
+Figure~\ref{fig:dynamics-schematic} shows both diagnostics.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.29\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/panels/fig5_a_family_kernels.png}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.29\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/panels/fig5_b_tv_null.png}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.29\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/panels/fig5_c_cs_tv_null.png}
+\end{subfigure}
+
+\caption{\textbf{Family-specific typed-state dynamics.}
+(a)~Two families share a typed-state vocabulary but place different
+transition mass.
+(b,\,c)~Real family-TV and common-support TV versus size-preserving
+label-shuffle $p_{95}$; points above the diagonal exceed the matched
+null.}
+\label{fig:dynamics-schematic}
+\end{figure*}
+
+\paragraph{Family-specific kernels carry route-specific signal.}
+On the $403$-cell core-eligible multi-family subset, row-averaged TV
+exceeds the label-shuffle $p_{95}$ in $\mathbf{80.9\%}$ of cells
+(median $z{=}3.14$). The result is not just a
+static-footprint effect: family-TV is weakly correlated with footprint
+specialization (Pearson $-0.07$). Nor is it explained only by disjoint support: common-support TV preserves the
+direction: $\mathbf{77.4\%}$ of cells exceed matched $p_{95}$, with
+median $z{=}3.45$ and median $7$ shared typed states per family pair.
+Thus families differ not only in where they concentrate but also in how
+they move through the typed-state atlas.
+Appendix~\ref{app:dynamics-graph-null},~\ref{app:family-tv-null} give stress tests and null details;
+.
+
+\paragraph{Cross-model replication across RQ3--RQ5.}
+Llama-8B tests architecture transfer, Qwen3-32B within-family scaling,
+and Q2.5-72B saturation.  Llama-8B and Qwen3-32B match the
+route-family, value-landscape, and family-TV pattern; Q2.5-72B
+attenuates multiplicity but retains the qualitative geometry on
+unsaturated GPQA
+(Appendices~\ref{app:llama-cross-architecture},
+\ref{app:32b-replication}, \ref{app:72b-replication}).

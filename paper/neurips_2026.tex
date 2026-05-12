@@ -1,0 +1,69 @@
+\documentclass{article}
+
+\usepackage{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{enumitem}
+%\usepackage{pifont}  % removed: unused and may introduce Type 3 fonts
+\usepackage{wrapfig}
+\usepackage{tabularx}
+%\usepackage{tikz}
+%\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage{amsthm}
+\newtheorem{definition}{Definition}
+\DeclareUnicodeCharacter{00A7}{\S}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2605}{\ensuremath{\star}}
+
+\title{SliceGraph: Mapping Process Isomers in Multi-Run Chain-of-Thought Reasoning}
+
+\author{%
+  Anonymous Authors
+}
+
+\begin{document}
+
+\maketitle
+
+% ── Abstract ──────────────────────────────────────────────────────
+\begin{abstract}
+\input{00_abstract}
+\end{abstract}
+
+% ── Main body ─────────────────────────────────────────────────────
+\input{01_introduction}
+\input{02_related_work}
+\input{03_method}
+\input{04_experiments}
+\input{05_conclusion}
+\input{06_limitations}
+
+% ── References ────────────────────────────────────────────────────
+{
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+% ── Appendix ──────────────────────────────────────────────────────
+\appendix
+\input{appendix}
+
+% ── Checklist ─────────────────────────────────────────────────────
+\newpage
+\input{checklist}
+
+\end{document}

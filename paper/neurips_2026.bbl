@@ -1,0 +1,174 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Balunovi{\'c} et~al.(2025)Balunovi{\'c}, Dekoninck, Petrov,
+  Jovanovi{\'c}, and Vechev]{balunovic2025matharena}
+Mislav Balunovi{\'c}, Jasper Dekoninck, Ivo Petrov, Nikola Jovanovi{\'c}, and
+  Martin Vechev.
+\newblock {MathArena}: Evaluating {LLM}s on uncontaminated math competitions.
+\newblock \emph{arXiv preprint arXiv:2505.23281}, 2025.
+\newblock \doi{10.48550/arXiv.2505.23281}.
+\newblock URL \url{https://arxiv.org/abs/2505.23281}.
+
+\bibitem[Besta et~al.(2024)Besta, Blach, Kubicek, Gerstenberger, Podstawski,
+  Gianinazzi, Gajda, Lehmann, Niewiadomski, Nyczyk, and
+  Hoefler]{besta2024graph}
+Maciej Besta, Nils Blach, Ale{\v{s}} Kubicek, Robert Gerstenberger, Micha{\l}
+  Podstawski, Lukas Gianinazzi, Joanna Gajda, Tomasz Lehmann, Hubert
+  Niewiadomski, Piotr Nyczyk, and Torsten Hoefler.
+\newblock Graph of thoughts: Solving elaborate problems with large language
+  models.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~38, pages 17682--17690, 2024.
+\newblock \doi{10.1609/aaai.v38i16.29720}.
+\newblock URL \url{https://ojs.aaai.org/index.php/AAAI/article/view/29720}.
+
+\bibitem[Chen et~al.(2025)Chen, Wang, Xiong, Feng, Sun, Chen, and
+  Cao]{chen2025nad}
+Kang Chen, Yaoning Wang, Kai Xiong, Zhuoka Feng, Wenhe Sun, Haotian Chen, and
+  Yixin Cao.
+\newblock Do {LLM}s signal when they're right? evidence from neuron agreement.
+\newblock \emph{arXiv preprint arXiv:2510.26277}, 2025.
+\newblock \doi{10.48550/arXiv.2510.26277}.
+\newblock URL \url{https://arxiv.org/abs/2510.26277}.
+
+\bibitem[Chen et~al.(2026)Chen, Feng, Zhao, Xiong, Nian, Wang, Xiao, and
+  Cao]{chen2026nex}
+Kang Chen, Zhuoka Feng, Sihan Zhao, Kai Xiong, Junjie Nian, Yaoning Wang,
+  Changyi Xiao, and Yixin Cao.
+\newblock {NEX}: Neuron explore--exploit scoring for label-free
+  chain-of-thought selection and model ranking.
+\newblock \emph{arXiv preprint arXiv:2602.05805}, 2026.
+\newblock \doi{10.48550/arXiv.2602.05805}.
+\newblock URL \url{https://arxiv.org/abs/2602.05805}.
+
+\bibitem[Cho et~al.(2025)Cho, Zhang, Fehri, Wang, Chunara, Cai, and
+  Song]{cho2025pivots}
+Dongkyu Cho, Amy B.~Z. Zhang, Bilel Fehri, Sheng Wang, Rumi Chunara, Hengrui
+  Cai, and Rui Song.
+\newblock Correct reasoning paths visit shared decision pivots.
+\newblock \emph{arXiv preprint arXiv:2509.21549}, 2025.
+\newblock \doi{10.48550/arXiv.2509.21549}.
+\newblock URL \url{https://arxiv.org/abs/2509.21549}.
+
+\bibitem[Damirchi et~al.(2026)Damirchi, Meza De~la Jara, Abbasnejad, Shamsi,
+  Zhang, and Shi]{damirchi2026truth}
+Hamed Damirchi, Ignacio Meza De~la Jara, Ehsan Abbasnejad, Afshar Shamsi, Zhen
+  Zhang, and Javen Shi.
+\newblock Truth as a trajectory: What internal representations reveal about
+  large language model reasoning.
+\newblock \emph{arXiv preprint arXiv:2603.01326}, 2026.
+\newblock \doi{10.48550/arXiv.2603.01326}.
+\newblock URL \url{https://arxiv.org/abs/2603.01326}.
+
+\bibitem[Rein et~al.(2023)Rein, Hou, Stickland, Petty, Pang, Dirani, Michael,
+  and Bowman]{rein2023gpqa}
+David Rein, Betty~Li Hou, Asa~Cooper Stickland, Jackson Petty, Richard~Yuanzhe
+  Pang, Julien Dirani, Julian Michael, and Samuel~R. Bowman.
+\newblock {GPQA}: A graduate-level google-proof {Q\&A} benchmark.
+\newblock \emph{arXiv preprint arXiv:2311.12022}, 2023.
+\newblock \doi{10.48550/arXiv.2311.12022}.
+\newblock URL \url{https://arxiv.org/abs/2311.12022}.
+
+\bibitem[Snell et~al.(2025)Snell, Lee, Xu, and Kumar]{snell2025ttc}
+Charlie~Victor Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar.
+\newblock Scaling {LLM} test-time compute optimally can be more effective than
+  scaling parameters for reasoning.
+\newblock In \emph{The Thirteenth International Conference on Learning
+  Representations}, 2025.
+\newblock URL \url{https://openreview.net/forum?id=4FWAwZtd2n}.
+
+\bibitem[Sun et~al.(2026)Sun, Dong, Qiao, Lin, Zhang, and
+  Rajmohan]{sun2604trajectories}
+Lihao Sun, Hang Dong, Bo~Qiao, Qingwei Lin, Dongmei Zhang, and Saravan
+  Rajmohan.
+\newblock {LLM} reasoning as trajectories: Step-specific representation
+  geometry and correctness signals.
+\newblock \emph{arXiv preprint arXiv:2604.05655}, 2026.
+\newblock \doi{10.48550/arXiv.2604.05655}.
+\newblock URL \url{https://arxiv.org/abs/2604.05655}.
+
+\bibitem[Tan et~al.(2025)Tan, Tan, Lee, and Kok]{tan2025shape}
+Xue~Wen Tan, Nathaniel Tan, Galen Lee, and Stanley Kok.
+\newblock The shape of reasoning: Topological analysis of reasoning traces in
+  large language models.
+\newblock \emph{arXiv preprint arXiv:2510.20665}, 2025.
+\newblock \doi{10.48550/arXiv.2510.20665}.
+\newblock URL \url{https://arxiv.org/abs/2510.20665}.
+
+\bibitem[Wang et~al.(2023)Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery,
+  and Zhou]{wang2023selfconsistency}
+Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc~V. Le, Ed~H. Chi, Sharan Narang,
+  Aakanksha Chowdhery, and Denny Zhou.
+\newblock Self-consistency improves chain of thought reasoning in language
+  models.
+\newblock In \emph{The Eleventh International Conference on Learning
+  Representations}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=1PL1NIMMrw}.
+
+\bibitem[Wei et~al.(2025)Wei, Pang, Liu, Shi, Deng, Xu, Duan, Sun, Shen, and
+  Cheng]{wei2508evolution}
+Zihao Wei, Liang Pang, Jiahao Liu, Wenjie Shi, Jingcheng Deng, Shicheng Xu,
+  Zenghao Duan, Fei Sun, Huawei Shen, and Xueqi Cheng.
+\newblock The evolution of thought: Tracking {LLM} overthinking via reasoning
+  dynamics analysis.
+\newblock \emph{arXiv preprint arXiv:2508.17627}, 2025.
+\newblock \doi{10.48550/arXiv.2508.17627}.
+\newblock URL \url{https://arxiv.org/abs/2508.17627}.
+
+\bibitem[Xiong et~al.(2025)Xiong, Cai, Li, and Wang]{xiong2025mapping}
+Zhen Xiong, Yujun Cai, Zhecheng Li, and Yiwei Wang.
+\newblock Mapping the minds of {LLM}s: A graph-based analysis of reasoning
+  {LLM}s.
+\newblock In \emph{Proceedings of the 2025 Conference on Empirical Methods in
+  Natural Language Processing}, pages 17751--17763, Suzhou, China, 2025.
+  Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2025.emnlp-main.896}.
+\newblock URL \url{https://aclanthology.org/2025.emnlp-main.896/}.
+
+\bibitem[Yao et~al.(2023)Yao, Yu, Zhao, Shafran, Griffiths, Cao, and
+  Narasimhan]{yao2023tree}
+Shunyu Yao, Dian Yu, Jeffrey Zhao, Izhak Shafran, Thomas~L. Griffiths, Yuan
+  Cao, and Karthik~R. Narasimhan.
+\newblock Tree of thoughts: Deliberate problem solving with large language
+  models.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, pages 11809--11822. Curran Associates, Inc., 2023.
+\newblock URL \url{https://openreview.net/forum?id=5Xc1ecxO1h}.
+
+\bibitem[Zhang and {Math-AI Team}(2024)]{aime24}
+Yifan Zhang and {Math-AI Team}.
+\newblock American invitational mathematics examination ({AIME}) 2024.
+\newblock Hugging Face dataset, 2024.
+\newblock URL \url{https://huggingface.co/datasets/math-ai/aime24}.
+
+\bibitem[Zhang and {Math-AI Team}(2025)]{aime25}
+Yifan Zhang and {Math-AI Team}.
+\newblock American invitational mathematics examination ({AIME}) 2025.
+\newblock Hugging Face dataset, 2025.
+\newblock URL \url{https://huggingface.co/datasets/math-ai/aime25}.
+
+\bibitem[Zhong et~al.(2026)Zhong, He, and Mesgarani]{zhong2026chains}
+Tianjun Zhong, Linyang He, and Nima Mesgarani.
+\newblock From chains to {DAG}s: Probing the graph structure of reasoning in
+  {LLM}s.
+\newblock \emph{arXiv preprint arXiv:2601.17593}, 2026.
+\newblock \doi{10.48550/arXiv.2601.17593}.
+\newblock URL \url{https://arxiv.org/abs/2601.17593}.
+
+\bibitem[Zhou et~al.(2026)Zhou, Zhu, Li, Galkin, Feng, Koyejo, Tang, and
+  Han]{zhou2025landscape}
+Zhanke Zhou, Zhaocheng Zhu, Xuan Li, Mikhail Galkin, Xiao Feng, Sanmi Koyejo,
+  Jian Tang, and Bo~Han.
+\newblock Landscape of thoughts: Visualizing the reasoning process of large
+  language models.
+\newblock In \emph{The Fourteenth International Conference on Learning
+  Representations}, 2026.
+\newblock URL \url{https://openreview.net/forum?id=XpoQ812d0A}.
+\newblock Poster.
+
+\end{thebibliography}

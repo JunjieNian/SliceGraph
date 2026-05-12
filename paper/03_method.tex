@@ -1,0 +1,243 @@
+% ======================================================================
+% §3  Method
+% ======================================================================
+\section{Method}
+\label{sec:method}
+
+The method has five layers.  The first three build the route scaffold
+on which process isomerism is measured without the label-seeded reward
+field; the last two add value-landscape and temporal information on top
+of that fixed scaffold.  Graph topology, BCC membership, and
+correct-run co-visitation families do not use the reward field; role
+labels are interpretive overlays that may use final-answer purity but
+do not define process families or process isomers.
+Section~\ref{sec:graph-construction} builds the graph from sparse
+activation slices.  Section~\ref{sec:bcc} decomposes it into
+biconnected components and assigns roles, giving the structural units
+later validated in Section~\ref{sec:semantic-validity}.
+Section~\ref{sec:families} clusters runs into process families and
+introduces the \emph{process isomer} relation that organises the
+multi-route geometry of Section~\ref{sec:multi-route-geometry}.
+Section~\ref{sec:reward-field-method} defines the label-seeded
+reward field and the high-value-core mask, and
+Section~\ref{sec:semi-mdp-method} lifts each run to a typed-state
+transition model whose family-specific kernels anchor
+Section~\ref{sec:family-dynamics}.  All main analyses operate on
+non-trivial regions only.
+
+\subsection{SliceGraph construction}
+\label{sec:graph-construction}
+
+For each problem-model cell we sample $N{=}64$ separately sampled CoT runs from a
+precomputed sparse activation cache.  Each \emph{neuron} is a
+(layer, unit) pair indexed by a $32$-bit key, and the active set at
+a given token is the top-ranked MLP neurons by the positive part
+of the post-gating intermediate (Appendix~\ref{app:cache-details}).  We first aggregate activations into
+$32$-token rows, then aggregate every consecutive
+$\texttt{sep\_up}$ rows into one coarser reasoning slice; at the
+canonical $\texttt{sep\_up}{=}8$, a graph node therefore summarises a
+$256$-token segment.  Magnitudes are discarded
+after retaining the most-active keys, so each analysed slice is a
+binary key set $\mathcal{K}_{r,t}$ with no projection or
+text-embedding step.
+
+We connect two slices by their Jaccard overlap,
+$d_J(i,j) = 1 - |\mathcal{K}_i \cap \mathcal{K}_j| /
+|\mathcal{K}_i \cup \mathcal{K}_j|$, and keep an undirected edge \emph{iff} the relation is mutual in the top-$k$ neighbourhood,
+weighting edges by an RBF kernel of $d_J$.  The resulting graph
+$\mathcal{G}$ has nodes indexed by run and coarse position, with
+edges encoding cross-run local similarity on a single problem.  The
+neighbourhood parameter $k$ controls only how many local neighbours
+are eligible before the mutuality filter.  Exact cache constants, kernel scale, and
+size cap are in Appendix~\ref{app:cache-details}; sensitivity sweeps
+are in Appendices~\ref{app:scale-sensitivity}
+and~\ref{app:family-construction-sensitivity}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_pipeline.png}
+  \caption{\textbf{SliceGraph pipeline.}
+  SliceGraph turns many sampled CoTs for one problem-model cell into an
+  activation-key atlas.  Process families are structural units read from
+  the fixed graph; label-seeded high-value cores and family-specific
+  navigation kernels add answer labels and temporal transitions on top
+  of that scaffold.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Biconnected-component decomposition and non-trivial regions}
+\label{sec:bcc}
+
+We treat $\mathcal{G}$ as a graph of \emph{shared slice-level computation}.  A
+\emph{biconnected component} (BCC) is a maximal subgraph that stays
+connected after removing any single node, and so groups slices that
+are mutually reachable through redundant paths.  An
+\emph{articulation point} between two BCCs is a \emph{branch point}
+where the reasoning population forks.  We decompose $\mathcal{G}$ component-wise into BCCs and split the
+result into trivial $K_2$ \emph{bridges} and non-trivial
+$|b|{\ge}3$ blocks.  No largest-connected-component filter is applied:
+disconnected components remain eligible, while $K_2$ bridges are
+retained as connectors but are not treated as semantic regions.
+Sensitivity to this convention is reported in
+Appendix~\ref{app:scale-sensitivity}.
+
+We then assign each block one of five roles, namely
+\textsc{shared\_trunk}, \textsc{answer\_basin}, \textsc{weak\_basin},
+\textsc{decision\_point}, or \textsc{intermediate}, based on its run
+coverage, size, dominant-answer purity, and median position.  The
+explicit thresholds and bridge-versus-cycle
+formulation are in Appendix~\ref{app:method-roles}; role sensitivity
+is in Appendix~\ref{app:scale-sensitivity}.  The correspondence between these units and human notions of shared
+reasoning state is validated in Section~\ref{sec:semantic-validity};
+the same units support the family geometry, label-seeded solution
+landscape, and navigation analyses that follow.
+
+\subsection{Process families and process isomers}
+\label{sec:families}
+
+Two runs that visit similar sets of regions are likely to share a
+route footprint, and may correspond to the same high-level strategy.
+We turn this intuition into a clustering by reducing each run to the
+set of non-trivial
+blocks it visits across all analysed slices,
+$\mathcal{S}_r = \bigcup_t \mathcal{C}^{\text{nt}}_{r,t}$,
+and forming a weighted Jaccard with rare-block upweighting
+$\omega_b = 1/\max(c_b, 0.01)$, where $c_b$ is the fraction of runs
+reaching block $b$:
+\begin{equation}
+  J(r,r') = \frac{\sum_{b \in \mathcal{S}_r \cap \mathcal{S}_{r'}}
+                  \omega_b}
+                 {\sum_{b \in \mathcal{S}_r \cup \mathcal{S}_{r'}}
+                  \omega_b}.
+  \label{eq:run-jaccard}
+\end{equation}
+Repeated visits are discarded, since families are meant to capture
+which regions are visited rather than how long a run dwells in
+them.  After block-coverage weights are fixed from the full cell, all
+headline correct-family statistics construct this run-level co-visitation
+graph on normalized-correct runs only, keep edges with $J{\ge}0.05$, and
+partition it by Louvain community detection at resolution $1.0$ and
+seed $42$.  Incorrect runs are used to define full-cell block coverage,
+the reward field, and visual overlays, but they are not nodes in the
+correct-only Louvain partition.  Whether
+two runs placed in the same family are also judged by humans to use
+the same strategy is the second annotation study of
+Section~\ref{sec:semantic-validity}.  These families anchor the \emph{process isomer} relation:
+
+\begin{definition}[Process isomer]
+\label{def:isomer}
+Two correct CoT runs $r,r'$ for the same problem-model cell are
+\emph{process isomers} if they reach the same normalized final answer
+and are placed in different correct-only process families under the
+weighted-Jaccard Louvain partition above.
+\end{definition}
+
+\noindent High-value cores introduced next
+(Section~\ref{sec:reward-field-method}) serve as a value-landscape
+refinement rather than a second isomer criterion.
+
+\subsection{Label-seeded reward field and high-value cores}
+\label{sec:reward-field-method}
+
+Families capture which regions a run visits but not which regions
+belong to the shared solution landscape.  The reward field is not used
+to discover process families and is not treated as an online correctness
+predictor; it is a label-seeded explanatory field used only after the
+graph and correct-family partition are fixed.  For a block $b$ visited
+by runs $\mathcal R_b$, the global seed is a support-shrunk excess
+success rate,
+\begin{equation}
+  v_b^{(0)} =
+  \mathbf 1[3\le n_b\le n{-}3]
+  \left(\frac{1}{n_b}\sum_{r\in\mathcal R_b} y_r -
+  \frac{1}{n}\sum_r y_r\right)
+  \!\left(\frac{n_b}{n}\right)^{\!1/2}\!,
+  \;\; n_b{=}|\mathcal R_b|.
+  \label{eq:reward-seed}
+\end{equation}
+We then diffuse this seed over a row-normalized block matrix
+$\mathbf P$ that combines self-loops, block-cut adjacency, and
+binarized symmetrized temporal transitions:
+\begin{equation}
+  \mathbf{v}^{(t+1)} =
+    \alpha\mathbf{v}^{(0)} + (1{-}\alpha)\mathbf{P}\mathbf{v}^{(t)},
+  \label{eq:loo-seed}
+\end{equation}
+with $\alpha{=}0.65$ for $24$ PageRank-style steps.  The run-level
+leave-one-out variant, support thresholds, and full adjacency
+construction are in Appendix~\ref{app:reward-detail}.  The \emph{high-value
+core} $\mathcal{C}$ is the top quartile of strictly-positive field
+values on $\mathbf{v}^{(24)}$, and serves as the label-seeded
+geometry analysed in Section~\ref{sec:value-landscape}.  When
+$\mathcal{C}$ splits into several connected components the cell is
+\emph{multi-core}, giving a value-landscape divergence layer
+complementary to the family partition.
+
+Section~\ref{sec:value-landscape} uses specialization and coverage
+loss as primary alignment readouts, and reports field sharpness as a
+secondary diagnostic, each with its natural denominator.
+\emph{Family--core footprint specialization} asks whether each
+correct-only family concentrates its visited-block footprint on a
+subset of high-value-core components.  \emph{Field sharpness} is the
+ratio between the maximum of a family-conditioned reward field and the
+maximum of the pooled reward field.  \emph{Block-coverage loss}
+removes a family and measures the drop in the union of visited
+non-trivial blocks; the population readout uses the most
+coverage-critical family per cell.  For $K{\ge}2$ high-value-core
+components, we write $p_f(k)\propto|B_f\cap C_k|/|C_k|$ for
+family~$f$'s normalized core-footprint distribution and report
+\begin{equation}
+  \mathrm{Spec}=1-\frac{1}{|F_+|}\sum_{f\in F_+}
+  \frac{H(p_f)}{\log K},
+  \label{eq:family-core-spec}
+\end{equation}
+where $F_+$ are families with non-zero core footprint; thus $0$ means
+diffuse family footprints and $1$ means component-specific footprints.
+
+\noindent\textbf{Core divergence.}\;
+For reward-evaluable cells, two correct runs are \emph{core-divergent}
+if their non-empty sets of visited high-value-core components are
+disjoint.  This relation characterizes value-landscape divergence
+rather than defining the primary route partition; it is evaluated only
+for runs with at least one high-value-core visit.
+
+\subsection{Family-specific typed-state dynamics}
+\label{sec:semi-mdp-method}
+
+To analyse navigation, we lift each run's block trajectory to a
+typed-state transition chain
+$z_{r,t} = \bigl(\operatorname{role}(b_{r,t}^{\star}),\;
+\operatorname{posbin}(\tau_t),\;\operatorname{core}(b_{r,t}^{\star})\bigr)$, where
+$b_{r,t}^{\star}$ is the primary non-trivial block at slice $t$ and
+$\tau_t\in[0,1]$ is the normalized within-run position binned into
+early, mid, and late thirds.  The state alphabet deliberately
+includes the high-value-core indicator: dynamics are estimated by
+process family, but the states record whether a route is inside or
+outside the label-seeded value landscape.  Slices with no non-trivial
+block are skipped before compaction; consecutive duplicate typed states
+are merged, absorbing correct/wrong terminals are appended, and
+Laplace-smoothed family kernels $P_f$ are estimated from compacted
+transition counts $C^f_{ij}$:
+\begin{equation}
+  P_f(i,j)=
+  \frac{C^f_{ij}+\alpha_{\mathrm{smooth}}}
+       {\sum_{j'} C^f_{ij'}+\alpha_{\mathrm{smooth}}|\mathcal S|},
+  \qquad \alpha_{\mathrm{smooth}}{=}0.5 .
+  \label{eq:family-kernel}
+\end{equation}
+The population diagnostic is
+row-averaged total variation,
+\begin{equation}
+  \mathrm{TV}(P_f,P_{f' }) =
+  \frac{1}{2|\mathcal S|}\sum_{i\in\mathcal S}
+  \|P_f(i,\cdot)-P_{f' }(i,\cdot)\|_1 ,
+  \label{eq:family-tv-main}
+\end{equation}
+where $\mathcal S$ follows the released state alphabet; Appendix~\ref{app:reward-and-dynamics} details the absorbing-terminal convention.
+Companion navigation diagnostics are defined in
+Appendix~\ref{app:reward-and-dynamics} and are used only for
+case-level inspection.
+
+SliceGraph is evaluated as a measurement object for process
+geometry and process-isomer structure; using it inside decoding is
+left for future work.

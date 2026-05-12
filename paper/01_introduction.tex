@@ -1,0 +1,98 @@
+% ======================================================================
+% §1  Introduction
+% ======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\begin{wrapfigure}[14]{r}{0.36\linewidth}
+  \vspace{-10pt}
+  \centering
+  \includegraphics[
+    width=\linewidth,
+  ]{figures/teaser.png}
+  \vspace{-8pt}
+  \caption{Same-answer runs can follow distinct process families.}
+  \label{fig:teaser}
+  \vspace{-12pt}
+\end{wrapfigure}
+
+Test-time sampling now routinely draws many CoT trajectories per
+problem~\citep{wang2023selfconsistency,yao2023tree,besta2024graph,snell2025ttc},
+while self-consistency aggregates them only by final string.  But
+the $N$ runs of one problem-model cell are not a bag of independent
+samples: they share intermediate computation, fork at decision
+points, and rejoin through common subroutines.  Once internal states
+are connected by similarity, consistency can be lifted from final
+answers to \emph{processes}, and two correct runs are consistent
+when they reach overlapping computation.  Most internal analyses so
+far remain within-run, studying semantic convergence, step-specific
+geometry, or late correctness
+signals~\citep{wei2508evolution,sun2604trajectories} rather than
+the joint structure across runs.
+
+Building such a graph requires slice-level similarity, for whole-run
+is too coarse: two runs can share a long trunk and diverge at one
+fork, or reach the same answer by different routes.  Once the graph
+is built, the substantive question shifts from selection to geometry.
+When many CoTs solve the same problem, do correct solutions converge
+to one process route, or do they form several distinct \emph{process
+isomers} that share the same final answer through different
+intermediate routes?
+
+Prior graph and topology pipelines on
+traces~\citep{xiong2025mapping,zhou2025landscape,tan2025shape}
+compress each slice via PCA, UMAP, or sentence transformers before
+reading similarities.  In our fixed mutual-$k$NN scaffold, however,
+projection- or text-based slice representations distort the route
+geometry: PCA compresses correct-only family counts and slice-text
+embeddings nearly collapse the atlas
+(Section~\ref{sec:representation-validity}).  Unprojected sparse
+activation-key Jaccard similarity preserves the multi-route structure
+across all three primary models.
+
+We therefore build directly on top-$k$ activation key sets.  Each
+slice is a bounded binary key set, and per-problem edges are
+mutual-$k$NN under Jaccard distance.  We call this object
+\textbf{SliceGraph} and treat it as a measurement target, not a
+decoding program.  Biconnected components,
+articulation points, and process families are structural units read from
+this fixed graph.  Reward diffusion and typed-state transition diagnostics then add
+label and temporal information on top of the same scaffold.  Two blinded
+annotation studies validate the structural object before any geometric
+claim is made, and matched null controls test which claims survive after
+graph structure, family labels, answer labels, or temporal order are
+perturbed.  Informally, two correct runs that reach the same answer through different
+process families are \emph{process isomers}: same problem, same
+normalized answer, different route scaffold.  Process isomerism is a route relation, not a
+value relation: high-value cores can refine, explain, or separate route
+families, but they do not define whether two same-answer traces are
+isomers.  High-value cores then show whether those routes traverse shared
+or disjoint value basins.
+
+\paragraph{Contributions.}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{A process atlas for mapping same-answer route diversity.}  We introduce
+    SliceGraph, a post-hoc per-problem-model-cell graph built directly
+    from sparse activation-key overlap between CoT slices.  Unlike
+    decoding graphs, SliceGraph is a measurement object: it exposes
+    shared trunks, forks, partial rejoin points, and route-level
+    structure after sampling.
+  \item \textbf{Validated structural units.}  We decompose SliceGraph
+    into biconnected components, articulation points, process families,
+    and label-seeded high-value cores.  Blinded annotation supports BCCs
+    as shared reasoning-state units and process families as
+    within-family strategy-coherent route units; robustness checks test
+    representation choice, graph perturbations, family-label shuffles,
+    answer-label shuffles, and temporal-order perturbations.
+  \item \textbf{Process isomers behind the same answer.}  On the
+    validated atlas, sampled correct CoTs often reach the same
+    normalized answer through different correct-only process families.
+    We define these family-divergent same-answer traces as process
+    isomers.  High-value cores provide a separate value-landscape
+    layer, showing that success-associated regions are often
+    multi-basin and that route families specialize over those basins.
+  \item \textbf{Route dynamics, not just route labels.}  We lift
+    block trajectories to a typed-state transition model and show that
+    family-specific transition kernels differ significantly under
+    matched null controls.
+\end{itemize}

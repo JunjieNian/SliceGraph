@@ -1,0 +1,43 @@
+% ======================================================================
+% §2  Related Work (concise)
+% ======================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Graphs as inference programs versus measurement objects.}
+Self-consistency~\citep{wang2023selfconsistency},
+Tree-of-Thoughts~\citep{yao2023tree}, and
+Graph-of-Thoughts~\citep{besta2024graph} use graphs as decoding
+strategies built before or during sampling.  Our graph is instead a
+\emph{measurement} object: it is built after sampling from local
+activation similarity across many runs, and is used to characterise
+process geometry rather than to drive decoding.
+
+\paragraph{Within-run trajectory analysis.}
+A line of work analyses LLM reasoning as structured motion in
+representation space, including semantic convergence from truncated
+trajectories~\citep{wei2508evolution}, step-specific
+geometry~\citep{sun2604trajectories}, layer-wise displacement of the
+truth signal~\citep{damirchi2026truth}, hidden-state DAG
+probes~\citep{zhong2026chains}, and shared decision
+pivots~\citep{cho2025pivots}.  These analyses stay within a single
+trajectory; we study the joint neighbourhood structure across runs
+for one problem.
+
+\paragraph{Graph and topology pipelines.}
+The graph and topology pipelines we compare against rely on
+intermediate projection: Mapping the
+Minds~\citep{xiong2025mapping} clusters CoT paragraphs into NLI
+dependency graphs, Landscape of Thoughts~\citep{zhou2025landscape}
+projects answer-distance vectors with $t$-SNE, and The Shape of
+Reasoning~\citep{tan2025shape} runs persistent homology on step
+embeddings.  Activation-set similarity has been used as a
+best-of-$N$ selector in Neuron Agreement
+Decoding~\citep{chen2025nad}; the same sparse-cache infrastructure
+supports temporal explore--exploit phase detection for label-free CoT
+scoring~\citep{chen2026nex}. Building on these, we construct the graph directly on
+unprojected sparse activation-key Jaccard with no projection or
+sentence embedding and then analyse its combinatorial topology;
+Section~\ref{sec:representation-validity} shows that PCA and
+sentence-embedding pipelines on the same scaffold compress the
+multi-route family geometry that SliceGraph captures.

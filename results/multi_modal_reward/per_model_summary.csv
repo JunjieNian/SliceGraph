@@ -1,0 +1,4 @@
+model,n_prob,multi_core_pct,mean_n_components,multi_family_pct,spec_on_multicore
+deepseek_r1_8b,181,0.718,2.73,0.983,0.623
+qwen3_4b_inst,170,0.606,2.57,0.976,0.572
+qwen3_4b_think,128,0.711,2.51,0.977,0.561

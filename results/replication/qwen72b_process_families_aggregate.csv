@@ -1,0 +1,8 @@
+model,dataset,n_problems,mean_n_families,median_n_families,mean_n_correct_families,median_n_correct_families,pct_multi_correct_families,mean_modularity,mean_length_explains,pct_length_below_50,mean_decision_forks
+qwen25_math_72b,aime24,30,6.67,6.0,1.93,1.0,46.7,0.447,0.502,53.3,3.23
+qwen25_math_72b,aime25,30,6.57,6.5,1.33,0.0,36.7,0.408,0.521,56.7,3.6
+qwen25_math_72b,brumo25,30,6.27,6.0,2.4,0.0,46.7,0.455,0.404,60.0,2.43
+qwen25_math_72b,gpqa,198,6.13,6.0,4.18,5.0,86.4,0.43,0.488,53.5,1.65
+qwen25_math_72b,hmmt25,30,6.53,7.0,0.47,0.0,13.3,0.442,0.488,60.0,2.1
+ALL,ALL,318,6.27,6.0,3.18,4.0,67.3,0.433,0.484,55.0,2.1
+qwen25_math_72b,ALL,318,6.27,6.0,3.18,4.0,67.3,0.433,0.484,55.0,2.1
