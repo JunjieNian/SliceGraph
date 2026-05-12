@@ -1,0 +1,86 @@
+\documentclass[]{TEAI}
+
+\usepackage{helvet}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{amsmath,amssymb,mathtools,amsfonts}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\usepackage{caption}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xspace}
+\usepackage{tabularx}
+\usepackage{nicefrac}
+
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+
+\usepackage{natbib}
+
+\usepackage{catchfile}
+\CatchFileDef{\AbstractText}{00_abstract.tex}{}
+
+
+\providecommand{\email}[1]{\href{mailto:#1}{#1}}
+
+
+\newtheorem{definition}{Definition}
+
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.9}
+\renewcommand{\textfraction}{0.05}
+
+% --- macros ---
+\input{macros}
+
+% ===== Title / Authors / Metadata =====
+\title{SliceGraph: Mapping Process Isomers in Multi-Run Chain-of-Thought Reasoning}
+
+\author{
+Kang Chen\textsuperscript{1*},
+Junjie Nian\textsuperscript{1*},
+Yixin Cao\textsuperscript{1,2$\dagger$},
+Yugang Jiang\textsuperscript{1}
+}
+
+\affiliation[1]{\mbox{Fudan University}}
+\affiliation[2]{\mbox{Shanghai Innovation Institute}}
+
+\correspondence{\email{yxcao@fudan.edu.cn}}
+\checkdata[Code]{\url{https://github.com/JunjieNian/SliceGraph}}
+
+\abstract{
+\input{00_abstract}
+}
+\begin{document}
+\maketitle
+
+% Footnotes under title
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{* Contributed equally.}
+\footnotetext{$\dagger$ Corresponding author.}
+\endgroup
+
+\input{01_introduction}
+\input{02_related_work}
+\input{03_method}
+\input{04_experiments}
+\input{05_conclusion}
+\input{06_limitations}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{appendix}
+
+\end{document}

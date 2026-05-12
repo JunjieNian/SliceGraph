@@ -4,18 +4,6 @@
 \section{Introduction}
 \label{sec:intro}
 
-\begin{wrapfigure}[14]{r}{0.36\linewidth}
-  \vspace{-10pt}
-  \centering
-  \includegraphics[
-    width=\linewidth,
-  ]{figures/teaser.png}
-  \vspace{-8pt}
-  \caption{Same-answer runs can follow distinct process families.}
-  \label{fig:teaser}
-  \vspace{-12pt}
-\end{wrapfigure}
-
 Test-time sampling now routinely draws many CoT trajectories per
 problem~\citep{wang2023selfconsistency,yao2023tree,besta2024graph,snell2025ttc},
 while self-consistency aggregates them only by final string.  But
@@ -38,6 +26,18 @@ When many CoTs solve the same problem, do correct solutions converge
 to one process route, or do they form several distinct \emph{process
 isomers} that share the same final answer through different
 intermediate routes?
+
+\begin{wrapfigure}[14]{r}{0.36\linewidth}
+  \vspace{-10pt}
+  \centering
+  \includegraphics[
+    width=\linewidth,
+  ]{figures/teaser.png}
+  \vspace{-8pt}
+  \caption{Same-answer runs can follow distinct process families.}
+  \label{fig:teaser}
+  \vspace{-12pt}
+\end{wrapfigure}
 
 Prior graph and topology pipelines on
 traces~\citep{xiong2025mapping,zhou2025landscape,tan2025shape}
