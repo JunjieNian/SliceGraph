@@ -1,7 +1,7 @@
 # SliceGraph: Mapping Process Isomers in Multi-Run Chain-of-Thought Reasoning
 
 <p align="center">
-  <a href="https://arxiv.org/abs/XXXX.XXXXX"><img src="https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b.svg" alt="arXiv"></a>
+  <a href="https://arxiv.org/abs/2605.14619"><img src="https://img.shields.io/badge/arXiv-2605.14619-b31b1b.svg" alt="arXiv"></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License"></a>
 </p>
 
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/XXXX.XXXXX">[Paper]</a> &nbsp;|&nbsp;
+  <a href="https://arxiv.org/abs/2605.14619">[Paper]</a> &nbsp;|&nbsp;
   <a href="#quick-start">[Quick Start]</a> &nbsp;|&nbsp;
   <a href="#reproduce-paper-numbers">[Reproduce]</a>
 </p>
@@ -103,7 +103,7 @@ SliceGraph/
 
 ```bash
 # Clone
-git clone https://github.com/<YOUR_ORG>/SliceGraph.git
+git clone https://github.com/JunjieNian/SliceGraph.git
 cd SliceGraph
 
 # Install
@@ -190,7 +190,7 @@ $ python verify_paper_numbers.py
   title   = {SliceGraph: Mapping Process Isomers in Multi-Run
              Chain-of-Thought Reasoning},
   author  = {Chen, Kang and Nian, Junjie and Cao, Yixin and Jiang, Yugang},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  journal = {arXiv preprint arXiv:2605.14619},
   year    = {2026},
 }
 ```
