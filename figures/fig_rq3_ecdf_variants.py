@@ -4,9 +4,12 @@
 Variant A: per-model ECDFs (3 colored) + pooled (black dashed)
 Variant B: pooled ECDF + background histogram
 
+Built from results/process_families/process_families_problem_summary.csv;
+no activation caches required.
+
 Outputs:
-    neurips_2026/figures/fig_rq3_ecdf_A_permodel.png
-    neurips_2026/figures/fig_rq3_ecdf_B_hist.png
+    figures/output/fig_rq3_ecdf_A_permodel.png
+    figures/output/fig_rq3_ecdf_B_hist.png
 """
 from __future__ import annotations
 
@@ -23,10 +26,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts" / "paper_figures"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _paths import FAMILIES_CSV, NON_CODE, ensure_out_dir
 from paper_style import (
     apply_style, TEXT_WIDTH,
     C_CORRECT, C_INCORRECT, C_ACCENT, C_NEUTRAL,
@@ -34,13 +36,7 @@ from paper_style import (
 
 apply_style()
 
-FAMILIES_CSV = (
-    ROOT / "results" / "process_families"
-    / "20260410_process_families" / "tables"
-    / "process_families_problem_summary_20260410.csv"
-)
-OUT_DIR = ROOT / "neurips_2026" / "figures"
-NON_CODE = {"aime24", "aime25", "brumo25", "gpqa", "hmmt25"}
+OUT_DIR = ensure_out_dir()
 
 PANEL_W = TEXT_WIDTH / 2.0
 PANEL_H = 2.0
@@ -71,8 +67,6 @@ def pairwise_isomer_rate(family_sizes_json: str) -> float | None:
 
 
 def main():
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-
     df_fam = pd.read_csv(FAMILIES_CSV)
     df_fam = df_fam[df_fam["dataset"].isin(NON_CODE)].copy()
     df_fam["isomer_rate"] = df_fam["correct_family_sizes"].apply(

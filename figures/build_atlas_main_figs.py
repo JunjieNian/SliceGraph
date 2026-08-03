@@ -1,12 +1,15 @@
-"""Build Figure 4 (population evidence) and Figure 5 (dynamics evidence)
-for the NeurIPS 2026 atlas-version paper, from real result CSVs / JSON.
+"""Build the population / dynamics evidence figures and the two appendix
+figures (route report, isomer-discovery curves) from the pre-computed CSVs
+in results/.  No activation caches required.
 
-Outputs:
-  neurips_2026/figures/fig_isomer_evidence.pdf
-  neurips_2026/figures/fig_dynamics_evidence.pdf
+Outputs (into figures/output/):
+  fig_isomer_evidence.pdf         (superseded population summary)
+  fig_dynamics_evidence.pdf       (superseded dynamics summary)
+  fig_route_report_{a,b,c}.pdf    (Appendix: worked route report, GPQA-71)
+  fig_isomer_discovery_curves.pdf (Appendix: subsampling curves)
 
-Run from the project root:
-  python scripts/paper_figures/build_atlas_main_figs.py
+Run from the repository root:
+  python figures/build_atlas_main_figs.py
 """
 from __future__ import annotations
 
@@ -18,12 +21,15 @@ import matplotlib as mpl
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "neurips_2026" / "figures"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _paths import RESULTS, ensure_out_dir  # noqa: E402
+
+OUT_DIR = ensure_out_dir()
 
 NONCODE = {"aime24", "aime25", "brumo25", "gpqa", "hmmt25"}
-PRIMARY_MODELS = {"qwen3_4b_inst", "qwen3_4b_thinking", "deepseek_r1_8b"}
+PRIMARY_MODELS = {"qwen3_4b_inst", "qwen3_4b_think", "deepseek_r1_8b"}
 
 # Consistent palette across both figures.
 PRIMARY_COLOR = "#264653"   # deep teal
@@ -51,13 +57,13 @@ mpl.rcParams.update({
 # ---------------------------------------------------------------------------
 
 def load_isomer_data():
-    primary_path = ROOT / "results/multi_modal_reward/20260416_multi_modal_reward/tables/multi_modal_reward_per_problem.csv"
-    llama_path = ROOT / "results/multi_modal_reward/20260420_llama/tables/multi_modal_reward_per_problem.csv"
+    primary_path = RESULTS / "multi_modal_reward" / "multi_modal_reward_per_problem.csv"
+    llama_path = RESULTS / "replication" / "llama_multi_modal_reward_per_problem.csv"
     primary = pd.read_csv(primary_path)
     llama = pd.read_csv(llama_path)
 
-    fam_primary_path = ROOT / "results/process_families/20260410_process_families/tables/process_families_problem_summary_20260410.csv"
-    fam_llama_path = ROOT / "results/process_families/20260420_process_families_llama/tables/process_families_problem_summary_20260420.csv"
+    fam_primary_path = RESULTS / "process_families" / "process_families_problem_summary.csv"
+    fam_llama_path = RESULTS / "replication" / "llama_process_families_problem_summary.csv"
     fam_primary = pd.read_csv(fam_primary_path)
     fam_llama = pd.read_csv(fam_llama_path)
 
@@ -74,12 +80,10 @@ def load_isomer_data():
 
 def load_dynamics_data():
     null_eff = pd.read_csv(
-        ROOT
-        / "results/reward_dynamics/20260417_dynamics_graph_null/tables/reward_dynamics_graph_null_effect.csv"
+        RESULTS / "validation" / "dynamics_graph_null_effect.csv"
     )
     case_path = (
-        ROOT
-        / "results/reward_dynamics/20260416_reward_dynamics_v1/case_studies/qwen3_4b_think__hmmt25__hmmt25-15__family_kernels.json"
+        RESULTS / "case_studies" / "qwen3_4b_think__hmmt25__hmmt25-15__family_kernels.json"
     )
     with open(case_path) as f:
         case = json.load(f)
@@ -457,16 +461,13 @@ def build_figure5(null_eff, case):
 # ---------------------------------------------------------------------------
 
 ROUTE_REPORT_CSV = (
-    ROOT
-    / "results/route_report/20260504_route_report/tables/gpqa_gpqa_71_route_report.csv"
+    RESULTS / "route_report" / "gpqa_gpqa_71_route_report.csv"
 )
 ROUTE_REPORT_OVERLAP_CSV = (
-    ROOT
-    / "results/route_report/20260504_route_report/tables/gpqa_gpqa_71_family_core_overlap.csv"
+    RESULTS / "route_report" / "gpqa_gpqa_71_family_core_overlap.csv"
 )
 ROUTE_REPORT_FDIST_CSV = (
-    ROOT
-    / "results/route_report/20260504_route_report/tables/gpqa_gpqa_71_family_distance.csv"
+    RESULTS / "route_report" / "gpqa_gpqa_71_family_distance.csv"
 )
 ROUTE_REPORT_OUT_A = OUT_DIR / "fig_route_report_a.pdf"
 ROUTE_REPORT_OUT_B = OUT_DIR / "fig_route_report_b.pdf"
@@ -630,8 +631,7 @@ def build_route_report():
 # ---------------------------------------------------------------------------
 
 ISOMER_DISCOVERY_CSV = (
-    ROOT
-    / "results/isomer_discovery_curves/20260504_isomer_discovery_curves/tables/isomer_discovery_curves.csv"
+    RESULTS / "robustness" / "isomer_discovery_curves.csv"
 )
 ISOMER_DISCOVERY_OUT = OUT_DIR / "fig_isomer_discovery_curves.pdf"
 

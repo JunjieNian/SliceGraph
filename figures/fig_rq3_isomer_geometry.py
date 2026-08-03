@@ -4,9 +4,12 @@
 Panel 1 (ECDF): pairwise isomer rate across primary non-code cells.
 Panel 2 (scatter): n_correct_only_families vs n_core_states by model.
 
+Both panels are built from the pre-computed CSVs in results/; no activation
+caches are required.
+
 Outputs (one PDF per panel):
-    neurips_2026/figures/fig_rq3_ecdf.pdf
-    neurips_2026/figures/fig_rq3_scatter.pdf
+    figures/output/fig_rq3_ecdf.pdf
+    figures/output/fig_rq3_scatter.pdf
 """
 from __future__ import annotations
 
@@ -22,12 +25,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy import stats as sp_stats
 
-ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts" / "paper_figures"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from _paths import (  # noqa: E402
+    FAMILIES_CSV, MULTI_MODAL_CSV, NON_CODE, ensure_out_dir,
+)
 from paper_style import (  # noqa: E402
     apply_style, TEXT_WIDTH,
     C_CORRECT, C_INCORRECT, C_ACCENT,
@@ -35,19 +38,7 @@ from paper_style import (  # noqa: E402
 
 apply_style()
 
-# ── Paths ────────────────────────────────────────────────────────────
-FAMILIES_CSV = (
-    ROOT / "results" / "process_families"
-    / "20260410_process_families" / "tables"
-    / "process_families_problem_summary_20260410.csv"
-)
-MULTI_MODAL_CSV = (
-    ROOT / "results" / "multi_modal_reward"
-    / "20260416_multi_modal_reward" / "tables"
-    / "multi_modal_reward_per_problem.csv"
-)
-OUT_DIR = ROOT / "neurips_2026" / "figures"
-NON_CODE = {"aime24", "aime25", "brumo25", "gpqa", "hmmt25"}
+OUT_DIR = ensure_out_dir()
 
 PANEL_W = TEXT_WIDTH / 2.0
 PANEL_H = 2.0
@@ -77,6 +68,13 @@ def pairwise_isomer_rate(family_sizes_json: str) -> float | None:
     return 1.0 - same_family_pairs / (N * (N - 1))
 
 
+def spearman_rho(a: pd.Series, b: pd.Series) -> float:
+    """Rank correlation without a SciPy dependency (average ranks + Pearson)."""
+    ra = a.rank(method="average").to_numpy(dtype=float)
+    rb = b.rank(method="average").to_numpy(dtype=float)
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
 def _save(fig, name):
     fig.savefig(OUT_DIR / f"{name}.pdf")
     fig.savefig(OUT_DIR / f"{name}.png", dpi=400)
@@ -84,8 +82,6 @@ def _save(fig, name):
 
 
 def main():
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-
     df_fam = pd.read_csv(FAMILIES_CSV)
     df_fam = df_fam[df_fam["dataset"].isin(NON_CODE)].copy()
     df_mm = pd.read_csv(MULTI_MODAL_CSV)
@@ -164,8 +160,8 @@ def main():
                    c=color, s=8, alpha=0.45, linewidths=0,
                    label=MODEL_LABELS[model_key])
 
-    rho, _ = sp_stats.spearmanr(
-        df_merge["n_correct_only_families"], df_merge["n_core_components"])
+    rho = spearman_rho(df_merge["n_correct_only_families"],
+                       df_merge["n_core_components"])
     lim_max = max(df_merge["n_correct_only_families"].max(),
                   df_merge["n_core_components"].max())
     ax.plot([0, lim_max], [0, lim_max], color="#aaa", lw=0.5,

@@ -57,6 +57,7 @@ Below is a single problem visualized through the three layers of SliceGraph anal
 ```
 SliceGraph/
 ├── README.md
+├── REPRODUCIBILITY.md                   # claim-by-claim paper -> artifact audit
 ├── LICENSE
 ├── requirements.txt
 ├── verify_paper_numbers.py              # one-command paper number verification
@@ -69,7 +70,7 @@ SliceGraph/
 │   ├── multi_core_alignment.py          # §3.4: specialization + isomer detection
 │   └── typed_state_mdp.py              # §3.5: typed-state kernels + metrics
 │
-├── scripts/                             # analysis scripts (16 scripts)
+├── scripts/                             # analysis scripts (24 scripts)
 │   │  ── Core RQ analyses ──
 │   ├── analyze_process_families.py              # RQ3: family detection
 │   ├── analyze_reward_field_regions.py          # RQ4: reward field propagation
@@ -78,6 +79,7 @@ SliceGraph/
 │   ├── analyze_representation_ablation.py       # RQ2: scaffold ablation
 │   ├── compute_full_pairwise_isomer_rate.py     # RQ3: headline 76.6%
 │   ├── compute_common_support_tv.py             # RQ5: common-support TV
+│   ├── analyze_route_report.py                  # App. C.8: worked GPQA-71 report
 │   │  ── Robustness experiments ──
 │   ├── experiment_heldout_atlas.py              # held-out train/test validation
 │   ├── experiment_controlled_isomer_rate.py     # m={4,8,16} controlled rate
@@ -85,14 +87,25 @@ SliceGraph/
 │   ├── analyze_isomer_discovery_curves.py       # subsampling curves
 │   ├── experiment_split_half_stability.py       # 32/32 split-half (97.2%)
 │   ├── experiment_bootstrap_isomer_ci.py        # bootstrap CI [75.6, 77.5]%
+│   ├── analyze_run_number_sufficiency.py        # N=64 vs N=256 coverage (95.0%)
+│   ├── compare_family_trivial_policy.py         # bridge-vs-cycle convention
+│   ├── sweep_min_bcc_size_threshold.py          # min block size 575.2 -> 49.5
+│   ├── analyze_knn_param_sensitivity.py         # 30-config (sep_up, k, mutual) sweep
+│   ├── analyze_role_threshold_sensitivity.py    # 46-config role-threshold OAT
+│   ├── run_process_families_sweep.py            # Louvain vs greedy vs label-prop
 │   │  ── Null controls ──
 │   ├── experiment_label_permutation_null.py     # reward-field label shuffle
 │   ├── experiment_dynamics_family_tv_null.py    # family-TV label shuffle (80.9%)
+│   ├── analyze_process_families_null.py         # modularity rewire null (z=35.54)
 │   │  ── Cross-model ──
 │   └── analyze_process_families_72b.py          # Q2.5-72B replication
 │
 ├── results/                             # pre-computed CSVs for all paper tables
-├── annotation_cases/                    # RQ1: blinded annotation protocol examples
+│   ├── process_families/  multi_modal_reward/  reward_dynamics/  reward_field/
+│   ├── representation_ablation/  validation/  robustness/  replication/
+│   ├── route_report/  case_studies/
+│   └── README.md                        # which script produced each table
+├── annotation_cases/                    # RQ1: qualitative annotation cases
 ├── figures/                             # paper figure generation scripts
 └── paper/                               # LaTeX source (arXiv-ready)
 ```
@@ -117,25 +130,54 @@ python verify_paper_numbers.py
 
 ## Reproduce Paper Numbers
 
-The `verify_paper_numbers.py` script reads the pre-computed CSVs and checks every headline number from the paper:
+`verify_paper_numbers.py` reads the pre-computed CSVs and checks **260 values**
+covering the main text, every appendix table, and all three cross-model
+replications:
 
 ```
 $ python verify_paper_numbers.py
 
-=== RQ3: Route Isomerism ===
-  [PASS] Multi-family rate (%): expected=85.5, got=85.5098
-  [PASS] Pairwise isomer rate (%): expected=76.6, got=76.5845
+====================================================================
+  §4.4 — RQ3 Route Multiplicity (Table 2, Fig. 4a)
+====================================================================
+  [PASS] Multi-correct-family rate (85.5%): expected=85.5, got=85.5346
+  [PASS] Pairwise isomer rate (76.6%): expected=76.6, got=76.5757
+  [PASS] Bootstrap CI low (75.6): expected=75.6, got=75.6172
+  [PASS] Bootstrap CI high (77.5): expected=77.5, got=77.5218
   ...
-=== RQ4: Value Landscape ===
-  [PASS] Multi-core rate (%): expected=67.6, got=67.6409
-  [PASS] Specialization: expected=0.59, got=0.5921
-  ...
-=== RQ5: Dynamics ===
-  [PASS] Cells with TV > null p95 (%): expected=80.9, got=80.8933
+====================================================================
+  App. D — Cross-Model Replications (Tables 12-14, Table 7)
+====================================================================
+  [PASS] Llama-8B: multi-core %: expected=78.4, got=78.3505
+  [PASS] Qwen3-32B: mean family-TV: expected=0.143, got=0.1428
+  [PASS] Q2.5-72B: specialization on multi-core: expected=0.738, got=0.7381
   ...
 
-22 passed, 0 failed
+  SUMMARY: 260 passed, 0 failed, 0 skipped
 ```
+
+Run one section at a time with
+`--section {setup,rq2,rq3,rq4,rq5,robustness,nulls,replication,route,diagnostics}`.
+
+**[REPRODUCIBILITY.md](REPRODUCIBILITY.md)** maps every number, table, and
+figure in the paper to the artifact that reproduces it — including the ones
+this repository *cannot* verify (they depend on the activation caches, which
+are not redistributable).
+
+## Regenerate Paper Figures
+
+Figures 4, 5, 7 and the appendix route-report panels rebuild from `results/`
+alone, into `figures/output/`:
+
+```bash
+python figures/fig_rq3_isomer_geometry.py    # Fig. 4a, 4b
+python figures/fig_rq3_specialization.py     # Fig. 4c
+python figures/fig5_dynamics_panels.py       # Fig. 5a, 5b, 5c
+python figures/build_atlas_main_figs.py      # Fig. 7 + route-report panels
+```
+
+The teaser, pipeline schematic, and Figure 3 case overlays need the activation
+caches; see [figures/README.md](figures/README.md).
 
 ---
 
@@ -157,13 +199,22 @@ $ python verify_paper_numbers.py
 | Component | Content | Status |
 |-----------|---------|--------|
 | `slicegraph/` | Core algorithms (§3.1--3.5) | Standalone, no infrastructure needed |
-| `scripts/` | 16 analysis scripts covering RQ2--RQ5 + null controls + robustness | Uses `slicegraph.*` only |
+| `scripts/` | 24 analysis scripts covering RQ2--RQ5 + null controls + robustness | Uses `slicegraph.*` only |
 | `results/` | Pre-computed CSVs backing all paper tables | Full |
-| `annotation_cases/` | Blinded annotation protocol examples (RQ1) | Full |
-| `figures/` | Paper figure generation scripts | Full |
+| `figures/` | Figure scripts; Figs. 4, 5, 7 rebuild from `results/` | Full |
 | `paper/` | LaTeX source (arXiv-ready) | Full |
+| `annotation_cases/` | Qualitative annotation cases (Table 16) | Full |
 
-**Not included:** Activation caches from LLM inference (~150 GB; not redistributable). The upstream graph-construction stage is implemented algorithmically in `slicegraph/graph_construction.py` and can be reproduced from publicly available model checkpoints.
+**Not included:**
+
+- **Activation caches** from LLM inference (~150 GB; not redistributable). The
+  upstream graph-construction stage is implemented algorithmically in
+  `slicegraph/graph_construction.py` and can be reproduced from the public
+  checkpoints listed in the paper.
+- **Generation-side statistics** (token lengths, truncation rate, GPU hours).
+
+The full list, with the affected numbers, is in
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
 ---
 

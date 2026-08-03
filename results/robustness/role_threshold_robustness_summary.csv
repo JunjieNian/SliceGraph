@@ -1,0 +1,3 @@
+metric,n_nondegenerate_configs,default_mean_problem_diff,default_run_auc_expected_direction,sign_stability_rate,significant_rate_p_lt_0_05,run_auc_ge_0_55_rate,median_mean_problem_diff,iqr_mean_problem_diff,median_run_auc_expected_direction
+delta_lr_cross_basin_ratio,19,-0.008633207198154896,0.5350491284013691,1.0,1.0,0.0,-0.008633207198154896,3.998927445694224e-05,0.5350491284013691
+delta_lr_trunk_ratio,19,0.0003641238778520102,0.5015731742817816,1.0,0.05263157894736842,0.0,0.0003641238778520102,3.416780705353721e-05,0.5015731742817816

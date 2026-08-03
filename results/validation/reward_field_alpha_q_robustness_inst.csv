@@ -1,0 +1,11 @@
+config_label,propagation_alpha,core_pos_q,metric,oriented_d
+primary,0.65,0.75,entry_progress_core,0.6567
+primary,0.65,0.75,mean_field_score,0.8481
+alpha_0.50,0.5,0.75,entry_progress_core,0.8699
+alpha_0.50,0.5,0.75,mean_field_score,1.0329
+alpha_0.80,0.8,0.75,entry_progress_core,0.8733
+alpha_0.80,0.8,0.75,mean_field_score,1.0465
+coreq_0.50,0.65,0.5,entry_progress_core,0.672
+coreq_0.50,0.65,0.5,mean_field_score,1.0439
+coreq_0.90,0.65,0.9,entry_progress_core,0.8783
+coreq_0.90,0.65,0.9,mean_field_score,1.0439

@@ -1,0 +1,6 @@
+block_type,n_blocks,mean_seed_reward,mean_propagated_reward,core_fraction,positive_mass_share
+answer_basin,145,0.0415,0.2361,0.4276,0.0323
+shared_trunk,335,0.0083,0.064,0.1015,0.0245
+weak_basin,834,0.0052,0.046,0.2614,0.0878
+intermediate,2421,0.0024,0.0303,0.1607,0.2154
+decision_point,7146,0.0015,0.0229,0.1262,0.64

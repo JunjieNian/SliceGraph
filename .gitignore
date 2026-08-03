@@ -18,6 +18,9 @@ build/
 .DS_Store
 Thumbs.db
 
+# Regenerated figures (rebuild with figures/*.py)
+figures/output/
+
 # LaTeX artifacts
 paper/*.aux
 paper/*.log
